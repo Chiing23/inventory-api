@@ -19,13 +19,8 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 
 // ── API Routes ────────────────────────────────────────────────
-var products = new List<Product>
-{
-    new Product { Id = 1, Name = "Laptop",     Category = "Electronics", Price = 45000, Stock = 10 },
-    new Product { Id = 2, Name = "Desk Chair", Category = "Furniture",   Price = 8500,  Stock = 5  },
-    new Product { Id = 3, Name = "Notebook",   Category = "Stationery",  Price = 75,    Stock = 200 },
-};
-int nextId = 4;
+var products = new List<Product>();
+int nextId = 1;
 
 app.MapGet("/api/products", () => Results.Ok(products));
 
