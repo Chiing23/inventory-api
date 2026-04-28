@@ -1,6 +1,5 @@
 var builder = WebApplication.CreateBuilder(args);
 
-// Allow requests from your frontend (CORS)
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
@@ -11,13 +10,15 @@ builder.Services.AddCors(options =>
     });
 });
 
-builder.Services.AddEndpointsApiExplorer();
-
 var app = builder.Build();
 
 app.UseCors("AllowAll");
 
-// ── In-memory product list (no database needed!) ──────────────────────────────
+// ── Serve the index.html page at the root URL ─────────────────
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+// ── API Routes ────────────────────────────────────────────────
 var products = new List<Product>
 {
     new Product { Id = 1, Name = "Laptop",     Category = "Electronics", Price = 45000, Stock = 10 },
@@ -26,19 +27,14 @@ var products = new List<Product>
 };
 int nextId = 4;
 
-// ── ROUTES ────────────────────────────────────────────────────────────────────
-
-// GET all products
 app.MapGet("/api/products", () => Results.Ok(products));
 
-// GET single product
 app.MapGet("/api/products/{id}", (int id) =>
 {
     var product = products.FirstOrDefault(p => p.Id == id);
     return product is null ? Results.NotFound() : Results.Ok(product);
 });
 
-// POST add product
 app.MapPost("/api/products", (Product newProduct) =>
 {
     newProduct.Id = nextId++;
@@ -46,12 +42,10 @@ app.MapPost("/api/products", (Product newProduct) =>
     return Results.Created($"/api/products/{newProduct.Id}", newProduct);
 });
 
-// PUT update product
 app.MapPut("/api/products/{id}", (int id, Product updated) =>
 {
     var product = products.FirstOrDefault(p => p.Id == id);
     if (product is null) return Results.NotFound();
-
     product.Name     = updated.Name;
     product.Category = updated.Category;
     product.Price    = updated.Price;
@@ -59,23 +53,17 @@ app.MapPut("/api/products/{id}", (int id, Product updated) =>
     return Results.Ok(product);
 });
 
-// DELETE product
 app.MapDelete("/api/products/{id}", (int id) =>
 {
     var product = products.FirstOrDefault(p => p.Id == id);
     if (product is null) return Results.NotFound();
-
     products.Remove(product);
     return Results.NoContent();
 });
 
-// ── Configure port for Render ─────────────────────────────────────────────────
-app.MapGet("/", () => "Inventory API is running!");
-
 var port = Environment.GetEnvironmentVariable("PORT") ?? "10000";
 app.Run($"http://0.0.0.0:{port}");
 
-// ── Model ─────────────────────────────────────────────────────────────────────
 record Product
 {
     public int    Id       { get; set; }
