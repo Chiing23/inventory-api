@@ -56,6 +56,8 @@
     .stat-card label { color:var(--muted); font-size:.8rem; }
     .search-wrap input { border-radius:40px; padding:13px 22px; font-size:.92rem; background:var(--surface); }
     .table-card { padding:0; overflow:hidden; }
+    .table-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    .table-scroll table { min-width:580px; }
     table { width:100%; border-collapse:collapse; }
     thead { background:#13131f; }
     th { padding:13px 18px; text-align:left; font-family:var(--font-h); font-size:.75rem; letter-spacing:.07em; color:var(--muted); text-transform:uppercase; border-bottom:1px solid var(--border); }
@@ -124,6 +126,7 @@
   <!-- Table -->
   <div class="card table-card">
     <div id="loading" class="loading"><div class="spinner"></div><p>Loading products…</p></div>
+    <div class="table-scroll">
     <table id="product-table" style="display:none">
       <thead>
         <tr>
@@ -132,6 +135,7 @@
       </thead>
       <tbody id="table-body"></tbody>
     </table>
+    </div>
   </div>
 
 </main>
